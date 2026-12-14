@@ -1,0 +1,95 @@
+:root {
+  --bg: #1e1e1e;
+  --panel: #252526;
+  --blue: #007acc;
+  --green: #4ec9b0;
+  --yellow: #dcdcaa;
+  --red: #f48771;
+  --text: #d4d4d4;
+  color-scheme: dark;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 system-ui;
+}
+* {
+  box-sizing: border-box;
+}
+main {
+  width: min(440px, 92%);
+  margin: 10vh auto;
+}
+header,
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+  margin-bottom: 22px;
+}
+header,
+strong {
+  color: var(--green);
+}
+form,
+section {
+  background: var(--panel);
+  padding: clamp(20px, 5vw, 36px);
+  border: 1px solid #414143;
+  border-radius: 16px;
+}
+h1 {
+  color: white;
+  font-size: 1.75rem;
+  margin: 0;
+}
+h2 {
+  font-size: 1.1rem;
+}
+p {
+  margin: 8px 0 26px;
+}
+label,
+aside {
+  display: block;
+  font-size: 0.9rem;
+  margin-top: 18px;
+}
+input,
+select,
+button {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  padding: 12px;
+  background: var(--bg);
+  border: 1px solid #666;
+  border-radius: 7px;
+  font: inherit;
+  color: white;
+}
+button {
+  margin-top: 24px;
+  background: var(--blue);
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+:focus-visible {
+  outline: 2px solid var(--green);
+}
+aside {
+  color: var(--yellow);
+}
+[role="alert"] {
+  color: var(--red);
+}
+.row {
+  justify-content: space-between;
+  border-bottom: 1px solid #444;
+  margin: 0;
+  padding: 8px 0;
+}
