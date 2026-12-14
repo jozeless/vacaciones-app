@@ -1,6 +1,12 @@
 # PR-02 · Travel Experience
 
-## Uso y validación familiar
+## Validación familiar completada
+
+José confirmó que las **19 de 19 comprobaciones funcionales de PR-02** fueron satisfactorias. La fusión queda a su cargo en GitHub.
+
+La activación de «Nuevo viaje» y la revisión de su propuesta SQL se aplazan hasta después de Tailandia. Los viajes existentes no requieren cambios adicionales en Supabase.
+
+## Guía de uso
 Inicia sesión con una cuenta existente. El desplegable conserva el último viaje de esa cuenta en el dispositivo y comprueba su presencia en la lista autorizada antes de abrirlo. Para cambiar, usa el mismo selector de la cabecera. La flecha circular recarga la página.
 
 - **Hoy** usa la zona del viaje y tiene en cuenta el primer día en origen y el regreso confirmado. Muestra los siguientes elementos con hora. Las fechas sin plan conservan el acceso al itinerario.
@@ -18,12 +24,12 @@ El cliente usa únicamente vac_trips, vac_records y vac_links bajo RLS para los 
 
 Las altas reutilizan UUID al reintentar. Las ediciones y bajas comprueban la revisión leída. Una actualización concurrente obliga a revisar los datos. El cliente refresca al recuperar conexión, al recuperar foco y cada minuto en pantalla. El reintento vive en memoria. Si la red falla entre crear un elemento y crear sus dos enlaces, reintentar sin cerrar la pantalla. Abandonar entonces puede dejar un elemento sin enlaces. No hay cola persistente sin conexión.
 
-## Nuevo viaje · autorización separada
+## Nuevo viaje · aplazado
 La propuesta [vac_create_trip.sql](../supabase/proposals/vac_create_trip.sql) queda fuera de las migraciones. No se ha aplicado. Hasta su aprobación el alta no está habilitada en el servidor. El resto de módulos funciona sin ella.
 
 Tras revisión y aprobación, un administrador podría ejecutar solo la propuesta en SQL Editor. Verificar el propietario de confianza y la ausencia de permisos CREATE para los roles web en public. La función SECURITY DEFINER fija search_path, usa auth.uid(), exige membresía previa, valida zonas y crea el viaje, la membresía del solicitante y los metadatos en una transacción. No acepta un UUID de usuario. La misma solicitud de la misma cuenta devuelve el viaje existente. La incorporación de más miembros permanece en administración. No modifica Auth, políticas ni objetos de KB.
 
-## Pruebas
+## Pruebas locales
 Pasaron npm ci, npm run typecheck, npm run build y las cinco pruebas de npm test. Vite avisa sobre directivas use client del paquete de iconos en este bundle cliente. La RPC se probó en PGlite con cuentas ficticias, incluyendo rechazo anónimo, exclusión sin membresía y reintento sin duplicados.
 
 La prueba opcional tests/mobile.py requiere Python con Playwright, Chromium y el build configurado. Para reproducir con datos ficticios desde la raíz se puede ejecutar
@@ -35,4 +41,4 @@ CHROMIUM=/usr/bin/chromium python tests/mobile.py
 
 La prueba intercepta las solicitudes de red y simula el servidor en memoria. A 375 px se verificaron acceso, selección, paginación, alta de comida, respuesta perdida tras escritura, edición sin red y reintento, cambio de bloque, reordenación, baja, ficha nueva, presupuesto y alta, edición y baja de gastos. Otra sesión leyó el gasto. Cambiar a un viaje vacío separó las bibliotecas.
 
-También se leyó una instantánea privada del catálogo validado, con páginas de hasta 55 filas. Se recorrieron 14 días y 83 elementos y se comprobaron 66 restaurantes y 36 actividades. La misma prueba pasó con el HTML autónomo servido localmente. No se reimportó el viaje. No se escribieron datos en Supabase real. Quedan la prueba de sincronización con sesiones reales, el GPS, el clima y la cotización en el dispositivo familiar.
+También se leyó una instantánea privada del catálogo validado, con páginas de hasta 55 filas. Se recorrieron 14 días y 83 elementos y se comprobaron 66 restaurantes y 36 actividades. La misma prueba pasó con el HTML autónomo servido localmente. No se reimportó el viaje. No se escribieron datos en Supabase real.
