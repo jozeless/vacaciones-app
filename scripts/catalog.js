@@ -1,3 +1,4 @@
+import { travelCatalog } from "./travel.js";
 const kinds = new Set(
   "destination place day slot restaurant activity route mode flight hotel event budget expense info anchor offer recommendation source".split(
     " ",
@@ -15,6 +16,8 @@ export function catalog({
   links = [],
   days = [],
   food,
+  travel,
+  foodHash,
 }) {
   valid(string(slug) && string(name), "Falta slug o nombre");
   valid(
@@ -97,6 +100,7 @@ export function catalog({
         ]);
     }
   }
+  if (travel) travelCatalog({ slug, food, foodHash, travel, days }, add, link);
   for (const { blocks, ...day } of days) {
     const id = day.date;
     valid(

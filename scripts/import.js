@@ -1,14 +1,17 @@
+import { readLibraries } from "./travel.js";
 import { readFileSync } from "node:fs";
 import pg from "pg";
 import { catalog } from "./catalog.js";
 import { load } from "./load.js";
 const read = (path) => JSON.parse(readFileSync(path, "utf8"));
 try {
-  const [mode, path, food, ...extra] = process.argv.slice(2);
+  const [mode, path, food, travel, ...extra] = process.argv.slice(2);
   if (!["--dry-run", "--apply"].includes(mode) || !path || extra.length)
-    throw Error("Uso: --dry-run|--apply viaje.json [food.json]");
+    throw Error("Uso: --dry-run|--apply viaje.json [food.json [travel.json]]");
   const input = read(path);
-  if (food) input.food = read(food);
+  if ("travel" in input || "foodHash" in input)
+    throw Error("Usa archivos separados para verificar Food y Travel");
+  if (food) Object.assign(input, readLibraries(food, travel));
   const data = catalog(input);
   console.log(
     mode,
@@ -18,7 +21,10 @@ try {
         ([k, v]) => [k, v.length],
       ),
     ),
-    { links: data.links.length },
+    {
+      links: data.links.length,
+      compatible: data.links.filter((l) => l.relation === "compatible").length,
+    },
   );
   if (mode === "--apply") {
     if (!process.env.DATABASE_URL) throw Error("Falta DATABASE_URL");
