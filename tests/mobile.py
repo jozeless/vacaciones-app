@@ -17,13 +17,15 @@ readonly=os.getenv("SNAPSHOT")
 snapshot=json.loads(Path(readonly).read_text()) if readonly else None
 fail=False
 errors=[]
+base=os.getenv("BASE_PATH","/")
 def intercept(route):
     global fail
     req=route.request
     u=urlparse(req.url)
     q=parse_qs(u.query)
     if u.hostname=="localhost":
-        f=Path("dist")/(u.path.lstrip("/") or "index.html")
+        assert u.path.startswith(base)
+        f=Path("dist")/(u.path[len(base):] or "index.html")
         if not f.is_file() or not f.resolve().is_relative_to(Path("dist").resolve()):
             return route.abort()
         return route.fulfill(path=f,content_type=mimetypes.guess_type(f)[0])
@@ -74,11 +76,11 @@ def intercept(route):
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM','/usr/bin/chromium'))
     def login():
-        p=browser.new_page(viewport={'width':375,'height':812})
+        p=browser.new_page(viewport={'width':int(os.getenv('WIDTH','375')),'height':812},is_mobile=True,has_touch=True)
         p.set_default_timeout(4000)
         p.route('**/*',intercept)
         p.on('pageerror',lambda e: errors.append(str(e)))
-        p.goto('http://localhost/')
+        p.goto('https://localhost'+base)
         p.locator('[name=email]').fill('demo@example.invalid')
         p.locator('[name=password]').fill('example')
         p.locator('button').click()
@@ -87,7 +89,7 @@ with sync_playwright() as pw:
     def click(label):p.get_by_role('button',name=label,exact=True).click()
     def select(label,value):p.get_by_label(label,exact=True).select_option(value)
     def fits():
-        assert p.evaluate('document.documentElement.scrollWidth<=375 && [...document.querySelectorAll("dialog")].every(d=>d.scrollWidth<=d.clientWidth+1)')
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth && [...document.querySelectorAll("dialog")].every(d=>d.scrollWidth<=d.clientWidth+1)')
     def visible(text):p.get_by_text(text,exact=True).first.wait_for()
     def field(name,text):p.locator('[name='+name+']').fill(text)
     fits()

@@ -18,12 +18,12 @@ unset DATABASE_URL
 
 La validación local y el dry-run se pueden ejecutar sin conexión. Reserva --apply para después de la prueba de convivencia y aprobación de la carga privada.
 
-Desde la raíz crea private/ y coloca allí trip-v2.json entregado por separado, el JSON gastronómico original del ZIP y el JSON consolidado Travel Libraries. No copies el ZIP al repositorio. Usa un slug nuevo por viaje y conserva el mismo al repetirlo. Revisa el slug antes de escribir para evitar actualizar otro viaje. No se asignan miembros automáticamente.
+Desde la raíz crea private/ y coloca allí trip-v2.json entregado por separado, el JSON gastronómico original como food.json y el JSON consolidado como travel.json. No copies el ZIP al repositorio. Usa un slug nuevo por viaje y conserva el mismo al repetirlo. Revisa el slug antes de escribir para evitar actualizar otro viaje. No se asignan miembros automáticamente.
 
 ```sh
 mkdir -p private
-npm run import -- --dry-run private/trip-v2.json private/Thailand_2026_Food_Library.json private/Thailand_2026_Travel_Libraries.json
-TRIP_FILE=private/trip-v2.json FOOD_FILE=private/Thailand_2026_Food_Library.json TRAVEL_FILE=private/Thailand_2026_Travel_Libraries.json npm test
+npm run import -- --dry-run private/trip-v2.json private/food.json private/travel.json
+TRIP_FILE=private/trip-v2.json FOOD_FILE=private/food.json TRAVEL_FILE=private/travel.json npm test
 ```
 
 El primer comando npm verifica el lote sin abrir conexión. El segundo carga dos veces en memoria. Tras superar las comprobaciones de SUPABASE_SETUP, usa Bash e introduce la URI PostgreSQL autorizada con verificación TLS (sslmode=verify-full y CA de Supabase configurada). No uses una variable VITE_ para la URI.
@@ -31,7 +31,7 @@ El primer comando npm verifica el lote sin abrir conexión. El segundo carga dos
 ```bash
 read -rsp 'URI PostgreSQL autorizada ' DATABASE_URL
 echo
-DATABASE_URL="$DATABASE_URL" npm run import -- --apply private/trip-v2.json private/Thailand_2026_Food_Library.json private/Thailand_2026_Travel_Libraries.json
+DATABASE_URL="$DATABASE_URL" npm run import -- --apply private/trip-v2.json private/food.json private/travel.json
 unset DATABASE_URL
 ```
 

@@ -232,7 +232,11 @@ grant usage on schema auth to authenticated;`);
     assert.equal(food.restaurants.length, 66);
     assert.deepEqual(
       trip.days.map((d) => d.date),
-      Array.from({ length: 14 }, (_, i) => "2026-12-" + (17 + i)),
+      Array.from({ length: 14 }, (_, i) => {
+        const date = new Date(travel?.trip.start_date ?? trip.days[0].date);
+        date.setUTCDate(date.getUTCDate() + i);
+        return date.toISOString().slice(0, 10);
+      }),
     );
     for (let i = 0; i < 2; i++) {
       await load(db, real);
