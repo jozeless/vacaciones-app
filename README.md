@@ -14,10 +14,10 @@ npm run build
 npm run dev
 ```
 
-Sin configuración, el acceso queda desactivado y se muestra un aviso. Para iniciar sesión sigue [Supabase](docs/SUPABASE_SETUP.md). El build usa rutas relativas para GitHub Pages. Solo se distribuiría dist/ y aún no hay despliegue.
+Sin configuración, el acceso queda desactivado y se muestra un aviso. Para iniciar sesión sigue [Supabase](docs/SUPABASE_SETUP.md). El build usa rutas relativas para GitHub Pages. Solo se distribuye el index.html autónomo generado por npm run package:web.
 
 Consulta [arquitectura](docs/ARCHITECTURE.md), [modelo](docs/DATA_MODEL.md), [importación](docs/IMPORT_GUIDE.md) y [validación](docs/PR01_VALIDATION.md).
 
 ## GitHub Pages
 
-Consulta la [revisión de privacidad y los pasos de activación](docs/PR03_DEPLOYMENT.md) antes de publicar. El flujo de main usa las variables públicas de Actions y publica únicamente dist. Mantén privado el historial del repositorio.
+Consulta la [revisión de privacidad y los pasos de activación](docs/PR03_DEPLOYMENT.md) antes de publicar. El flujo de main prepara un artefacto privado. Solo se sube manualmente su index.html al repositorio público independiente vacaciones-web. Mantén vacaciones-app privado.
