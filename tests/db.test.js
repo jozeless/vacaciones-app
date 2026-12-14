@@ -42,14 +42,63 @@ test("duplicados, compatibilidad y referencias", () => {
     /Compatibilidad/,
   );
 });
-test("migración, reimportación y RLS", async (t) => {
+test("convivencia, migración, reimportación, RLS y reversión", async (t) => {
   const db = new PGlite();
   t.after(() => db.close());
   await db.exec(`create role anon;create role authenticated;
 create schema auth;create table auth.users(id uuid primary key);
 create function auth.uid() returns uuid language sql stable as $$ select current_setting('request.jwt.claim.sub')::uuid $$;
 grant usage on schema auth to authenticated;`);
-  await db.exec(read("supabase/migrations/202612140001_foundation.sql"));
+  const [x, y, z, outsider] = Array.from({ length: 4 }, () => randomUUID());
+  const migration = read("supabase/migrations/202612140001_foundation.sql");
+  const inspect = read("supabase/inspect.sql");
+  await db.query("insert into auth.users values($1),($2),($3),($4)", [
+    x,
+    y,
+    z,
+    outsider,
+  ]);
+  await db.exec(read("tests/shared.sql"));
+  await db.query(
+    "insert into public.kb_training_sessions(user_id) values($1)",
+    [outsider],
+  );
+  await db.query("insert into public.kb_weekly_plan(user_id) values($1)", [
+    outsider,
+  ]);
+  const snapshot = async () =>
+    Promise.all(
+      [
+        "select * from public.kb_training_sessions",
+        "select * from public.kb_weekly_plan",
+        "select * from public.records",
+        "select * from pg_policies where schemaname='public' and left(tablename,3)='kb_' order by policyname",
+        "select oid,relname,relacl,relrowsecurity from pg_class where relnamespace='public'::regnamespace and left(relname,4)<>'vac_' order by oid",
+        "select oid,pg_get_functiondef(oid) from pg_proc where pronamespace='public'::regnamespace and left(proname,3)='kb_' order by oid",
+        "select oid,pg_get_triggerdef(oid) from pg_trigger where left(tgname,3)='kb_' order by oid",
+      ].map(async (sql) => (await db.query(sql)).rows),
+    );
+  const before = await snapshot();
+  await db.exec(inspect);
+  // El acceso heredado a TRUNCATE ignora RLS. El fallo debe revertir todo el DDL.
+  await db.exec(
+    "create role shared_writer; grant shared_writer to authenticated; alter default privileges in schema public grant truncate on tables to shared_writer",
+  );
+  await assert.rejects(db.exec(migration), /Permiso inesperado/);
+  await db.exec("rollback");
+  assert.equal(
+    (await db.query("select to_regclass('public.vac_trips') as id")).rows[0].id,
+    null,
+  );
+  await db.exec(
+    "alter default privileges in schema public revoke truncate on tables from shared_writer",
+  );
+  await db.exec(migration);
+  assert.deepEqual(await snapshot(), before);
+  await db.exec(inspect);
+  await assert.rejects(db.exec(migration), /Conflicto vac_/);
+  await db.exec("rollback");
+
   const query = async (sql, ...args) => (await db.query(sql, args)).rows;
   const count = async (table) =>
     Number((await query("select count(*) n from " + table))[0].n);
@@ -57,12 +106,11 @@ grant usage on schema auth to authenticated;`);
   const a = await load(db, data),
     b = await load(db, { ...data, slug: "other" });
   assert.equal(await load(db, data), a);
-  assert.equal(await count("records"), 4);
-  assert.equal(await count("links"), 2);
-  const [x, y, z] = Array.from({ length: 3 }, () => randomUUID());
-  await query("insert into auth.users values($1),($2),($3)", x, y, z);
+  assert.equal(await count("public.vac_records"), 4);
+  assert.equal(await count("public.vac_links"), 2);
+
   await query(
-    "insert into trip_members values($1,$2),($1,$3),($4,$5)",
+    "insert into public.vac_trip_members values($1,$2),($1,$3),($4,$5)",
     a,
     x,
     y,
@@ -70,11 +118,11 @@ grant usage on schema auth to authenticated;`);
     z,
   );
   const [first, second] = await query(
-    "select distinct on(trip_id) trip_id,id from records",
+    "select distinct on(trip_id) trip_id,id from public.vac_records",
   );
   await assert.rejects(
     query(
-      "insert into links values($1,$2,'test',$3)",
+      "insert into public.vac_links values($1,$2,'test',$3)",
       first.trip_id,
       first.id,
       second.id,
@@ -82,33 +130,68 @@ grant usage on schema auth to authenticated;`);
     { code: "23503" },
   );
   await db.exec("set role anon");
-  await assert.rejects(count("trips"), { code: "42501" });
+  const tables = [
+    "public.vac_trips",
+    "public.vac_trip_members",
+    "public.vac_records",
+    "public.vac_links",
+  ];
+  for (const name of tables)
+    await assert.rejects(count(name), { code: "42501" });
   await db.exec("set role authenticated");
+  await query("select set_config('request.jwt.claim.sub',$1,false)", outsider);
+  for (const name of tables) assert.equal(await count(name), 0);
+  assert.equal(await count("public.kb_training_sessions"), 1);
+  assert.equal(await count("public.kb_weekly_plan"), 1);
+  await assert.rejects(
+    query("insert into public.vac_trip_members values($1,$2)", a, outsider),
+    { code: "42501" },
+  );
+  await assert.rejects(
+    query(
+      "insert into public.vac_records(trip_id,kind,source_id,data) values($1,'info','x','{}')",
+      a,
+    ),
+    { code: "42501" },
+  );
   for (const user of [x, y, z]) {
     await query("select set_config('request.jwt.claim.sub',$1,false)", user);
+    assert.equal(await count("public.kb_training_sessions"), 0);
+    assert.equal(await count("public.kb_weekly_plan"), 0);
+    assert.deepEqual(
+      await query("delete from public.kb_training_sessions returning user_id"),
+      [],
+    );
     const own = user === z ? b : a,
       other = user === z ? a : b;
-    assert.deepEqual(await query("select id from trips"), [{ id: own }]);
-    assert.equal(await count("links"), 1);
-    assert.equal(await count("records"), 2);
+    assert.deepEqual(await query("select id from public.vac_trips"), [
+      { id: own },
+    ]);
+    assert.equal(await count("public.vac_links"), 1);
+    assert.equal(await count("public.vac_records"), 2);
     assert.equal(
-      (await query("update records set data='{}' returning id")).length,
+      (await query("update public.vac_records set data='{}' returning id"))
+        .length,
       2,
     );
     assert.equal(
-      (await query("delete from records where trip_id=$1 returning id", other))
-        .length,
+      (
+        await query(
+          "delete from public.vac_records where trip_id=$1 returning id",
+          other,
+        )
+      ).length,
       0,
     );
     await assert.rejects(
       query(
-        "insert into records(trip_id,kind,source_id,data) values($1,'info','x','{}')",
+        "insert into public.vac_records(trip_id,kind,source_id,data) values($1,'info','x','{}')",
         other,
       ),
       { code: "42501" },
     );
     await assert.rejects(
-      query("insert into trip_members values($1,$2)", other, user),
+      query("insert into public.vac_trip_members values($1,$2)", other, user),
       { code: "42501" },
     );
   }
@@ -153,19 +236,45 @@ grant usage on schema auth to authenticated;`);
     );
     for (let i = 0; i < 2; i++) {
       await load(db, real);
-      assert.equal(await count("records"), 4 + real.records.length);
-      assert.equal(await count("links"), 2 + real.links.length);
+      assert.equal(await count("public.vac_records"), 4 + real.records.length);
+      assert.equal(await count("public.vac_links"), 2 + real.links.length);
     }
     if (travel) {
-      assert.equal(await count("links where relation='compatible'"), 177);
+      assert.equal(
+        await count("public.vac_links where relation='compatible'"),
+        177,
+      );
       await assert.rejects(
         load(db, catalog({ slug: trip.slug, name: "partial", food })),
         /parcial/,
       );
-      assert.equal(await count("records"), 4 + real.records.length);
+      assert.equal(await count("public.vac_records"), 4 + real.records.length);
     }
     t.diagnostic("Importación privada doble verificada");
   }
+  assert.deepEqual(await snapshot(), before);
+  const revert = read("supabase/revert.sql");
+  await assert.rejects(db.exec(revert), /Revisar OID/);
+  await db.exec("rollback");
+  const ids = await query(
+    "select 'public.vac_links'::regclass::oid l,'public.vac_records'::regclass::oid r,'public.vac_trip_members'::regclass::oid m,'public.vac_trips'::regclass::oid t",
+  );
+  const approved = revert.replace(
+    "[0,0,0,0]",
+    JSON.stringify(Object.values(ids[0])),
+  );
+  await db.exec(approved);
+  assert.ok(await count("public.vac_trips"));
+  await db.exec(approved.replace(/rollback;\s*$/, "commit;"));
+  assert.equal(
+    (
+      await query(
+        "select count(*)::int n from pg_class where relnamespace='public'::regnamespace and left(relname,4)='vac_'",
+      )
+    )[0].n,
+    0,
+  );
+  assert.deepEqual(await snapshot(), before);
 });
 test("Food v1 y bloques libres", () => {
   const food = {

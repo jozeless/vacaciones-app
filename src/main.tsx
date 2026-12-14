@@ -68,7 +68,7 @@ function Trips() {
     async function refresh() {
       if (!id) {
         const { data, error } = await client!
-          .from("trips")
+          .from("vac_trips")
           .select("id,name")
           .order("name");
         if (error) throw error;
@@ -77,7 +77,7 @@ function Trips() {
         const totals: Record<string, number> = {};
         for (let start = 0; live;) {
           const { data, error } = await client!
-            .from("records")
+            .from("vac_records")
             .select("kind")
             .eq("trip_id", id)
             .order("id")

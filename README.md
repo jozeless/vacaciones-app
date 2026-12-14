@@ -1,5 +1,7 @@
 # Vacaciones en familia
 
+PR-01 comparte la infraestructura Supabase de KB WODS y utiliza tablas vac_ independientes. Antes de instalar, revisa [la inspección previa](supabase/inspect.sql) y [el procedimiento de convivencia](docs/SUPABASE_SETUP.md).
+
 PR-01 prepara la autenticación, el selector de viajes y el diagnóstico por tipo de registro. Cada viaje se añade con datos privados. El frontend no requiere cambios por destino.
 
 Con Node 24 y npm, desde la raíz del repositorio ejecuta
