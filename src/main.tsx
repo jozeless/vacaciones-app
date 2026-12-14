@@ -4,7 +4,6 @@ import "./style.css";
 
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import {
-  Compass,
   LogOut,
   Plus,
   CalendarDays,
@@ -575,7 +574,7 @@ function Trips({ user }: { user: string }) {
   }
   const header = (
     <div className="bar">
-      <Compass />
+      <img src="./brand/logo-symbol.svg" alt="Travel Buddies" />
       <select
         value={active}
         aria-label="Viaje"
@@ -609,8 +608,7 @@ function Trips({ user }: { user: string }) {
       ) : (
         <main className="welcome">
           <div className="cover">
-            <Compass />
-            Viajes en familia
+            <img src="./brand/logo-full-transparent.png" alt="Travel Buddies" />
           </div>
           <section className="panel">
             <h1>Mis viajes</h1>
@@ -658,8 +656,7 @@ function App() {
   ) : (
     <main className="welcome">
       <div className="cover">
-        <Compass />
-        Viajes en familia
+        <img src="./brand/logo-full-transparent.png" alt="Travel Buddies" />
       </div>
       <section className="panel">
         {user === undefined ? "Cargando…" : <Login />}

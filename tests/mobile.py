@@ -86,6 +86,31 @@ with sync_playwright() as pw:
         p.locator('button').click()
         return p
     p=login()
+    p.get_by_label("Viaje",exact=True).wait_for()
+    assert p.title()=="Travel Buddies"
+    p.evaluate("""async () => {
+        const manifest = document.querySelector('link[rel=manifest]').href
+        const data = await (await fetch(manifest)).json()
+        for (const key of ['start_url', 'scope', 'id']) {
+            if (new URL(data[key], manifest).href !== location.href) throw Error(key)
+        }
+        const icons = [...document.querySelectorAll('link[rel~=icon], link[rel=apple-touch-icon]')]
+        if (icons.length !== 6) throw Error('favicon')
+        for (const size of [192, 512]) {
+            for (const purpose of ['any', 'maskable']) {
+                const item = data.icons.find(i => i.purpose === purpose && i.sizes === size+'x'+size)
+                icons.push({href: new URL(item.src, manifest).href, size})
+            }
+        }
+        for (const {href, size} of icons) {
+            const img = new Image()
+            // Playwright does not route requests ending in favicon.ico.
+            img.src = href.endsWith("favicon.ico") ? href+"?test" : href
+            await img.decode().catch(() => { throw Error(href) })
+            if (size && (img.naturalWidth !== size || img.naturalHeight !== size)) throw Error(href)
+        }
+        await Promise.all([...document.images].map(img => img.decode()))
+    }""")
     def click(label):p.get_by_role('button',name=label,exact=True).click()
     def select(label,value):p.get_by_label(label,exact=True).select_option(value)
     def fits():

@@ -1,19 +1,38 @@
+@font-face {
+  font-family: Inter;
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")
+    format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2")
+    format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
 :root {
-  --bg: #1e1e1e;
-  --panel: #252526;
-  --text: #d4d4d4;
-  --blue: #007acc;
-  --green: #4ec9b0;
-  --yellow: #dcdcaa;
-  --purple: #c586c0;
-  --orange: #ce9178;
-  --red: #f48771;
-  --border: #404043;
+  --bg: #252526;
+  --panel: #2d2f31;
+  --card: #33363a;
+  --border: #4a4f57;
+  --text: #d8d8d8;
+  --muted: #a6aab3;
+  --culture: #ebcb6d;
+  --food: #e8a15b;
+  --nature: #7dcb8a;
+  --transport: #63c7c2;
+  --info: #73aeeb;
+  --rest: #a985e8;
+  --shopping: #e58ab5;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
   color-scheme: dark;
   background: var(--bg);
   color: var(--text);
   font:
-    15px/1.48 system-ui,
+    15px/1.48 Inter,
+    system-ui,
     sans-serif;
 }
 * {
@@ -36,7 +55,7 @@ main {
 header {
   position: sticky;
   top: 0;
-  background: #1e1e1efc;
+  background: var(--bg);
   z-index: 3;
   padding: 10px 16px 6px;
   border-bottom: 1px solid var(--border);
@@ -50,7 +69,7 @@ p {
 h1,
 h2,
 strong {
-  color: #fafafa;
+  color: var(--text);
   letter-spacing: -0.025em;
 }
 h1 {
@@ -77,17 +96,12 @@ svg {
 small,
 .muted {
   display: block;
-  color: #b1b1b5;
+  color: var(--muted);
   font-size: 0.84rem;
   font-weight: 400;
 }
-a,
-b,
-.positive,
-.stay {
-  color: var(--green);
-}
 a {
+  color: var(--info);
   text-decoration: none;
 }
 button,
@@ -136,14 +150,14 @@ select {
   width: 100%;
   padding: 10px;
   background: var(--bg);
-  color: #fafafa;
+  color: var(--text);
   font-size: 16px;
 }
 input[type="checkbox"] {
   width: 18px;
   min-height: 18px;
   vertical-align: middle;
-  accent-color: var(--green);
+  accent-color: var(--transport);
 }
 textarea {
   min-height: 80px;
@@ -158,18 +172,18 @@ button {
 }
 button:hover,
 a:hover {
-  background: #ffffff0b;
+  background: var(--panel);
 }
 button:disabled {
   opacity: 0.5;
   cursor: default;
 }
 :focus-visible {
-  outline: 2px solid var(--green);
+  outline: 2px solid var(--transport);
 }
 label {
   display: block;
-  color: #ccc;
+  color: var(--text);
   margin: 12px 0;
   font-size: 0.92rem;
 }
@@ -180,8 +194,8 @@ label textarea {
 }
 .primary,
 .welcome form > button {
-  background: var(--blue);
-  color: white;
+  background: var(--info);
+  color: var(--bg);
   font-weight: 600;
   padding: 9px 16px;
 }
@@ -192,7 +206,7 @@ form > .primary,
 }
 .primary:hover,
 .welcome form > button:hover {
-  background: #086dac;
+  background: var(--transport);
 }
 .line,
 a {
@@ -203,7 +217,7 @@ a {
 }
 .line.active,
 .line svg {
-  color: var(--green);
+  color: var(--transport);
 }
 .panel,
 .card,
@@ -223,37 +237,21 @@ a {
   max-width: 462px;
   margin: 6vh auto;
 }
-.cover,
-.hero {
-  background:
-    linear-gradient(90deg, #182324 0%, #1d2929e0 32%, #17272822 85%),
-    url(./coast.svg) right center/cover;
-  border-radius: 16px;
-  padding: 22px;
-  color: white;
-}
 .cover {
-  height: 160px;
-  align-items: flex-end;
-  font-size: 1.25rem;
-  font-weight: 650;
-  gap: 10px;
-  border-radius: 16px 16px 0 0;
+  justify-content: center;
+  padding-bottom: 18px;
 }
-.cover svg {
-  color: var(--green);
-  height: 29px;
-  width: 29px;
+.cover img {
+  width: min(240px, 78%);
 }
 .welcome .panel {
-  border-radius: 0 0 16px 16px;
   padding: 24px;
 }
 .welcome .bar {
   margin: 20px 0;
   flex-wrap: wrap;
 }
-.welcome .bar > svg,
+.welcome .bar > img,
 .welcome .bar button:first-of-type {
   display: none;
 }
@@ -266,35 +264,34 @@ a {
   display: grid;
   align-content: center;
   justify-items: start;
-  background-size:
-    cover,
-    auto 100%;
-  background-repeat: no-repeat;
-  background-color: #182324;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-inline-start: 4px solid var(--transport);
+  padding: 22px;
+  border-radius: 16px;
 }
 .hero small {
-  color: #ddd;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  font-size: 0.75rem;
+  color: var(--muted);
+  font-size: 0.8rem;
 }
 .hero h1 {
   margin: 6px 0;
-  max-width: 80%;
-  text-shadow: 0 2px 6px #0009;
 }
 .hero p {
   margin: 2px 0 16px;
 }
+.hero svg {
+  color: var(--transport);
+}
 .hero .primary {
-  background: #182323e6;
-  border-color: #52847e;
+  background: var(--bg);
+  color: var(--text);
+  border-color: var(--border);
   font-size: 0.91rem;
 }
-.bar > svg {
-  width: 26px;
-  height: 26px;
-  color: var(--green);
+.bar > img {
+  width: 36px;
+  flex-shrink: 0;
 }
 .bar button {
   width: 36px;
@@ -318,14 +315,14 @@ a {
 }
 .tools svg {
   width: 15px;
-  color: var(--yellow);
+  color: var(--culture);
 }
 .tools button,
 .weather button {
   padding: 0;
 }
 .weather {
-  color: #b4b4ba;
+  color: var(--muted);
   font-size: 0.73rem;
 }
 .weather button {
@@ -350,7 +347,7 @@ nav {
   inset: auto 0 0;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  background: #252526fa;
+  background: var(--panel);
   border-top: 1px solid var(--border);
   padding: 4px 4px calc(5px + env(safe-area-inset-bottom));
   z-index: 2;
@@ -360,15 +357,15 @@ nav button {
   gap: 3px;
   min-height: 56px;
   font-size: 0.8rem;
-  color: #aaa;
+  color: var(--muted);
 }
 nav svg {
   width: 21px;
   height: 21px;
 }
 nav button[aria-current] {
-  background: #4ec9b012;
-  color: var(--green);
+  background: var(--card);
+  color: var(--transport);
   font-weight: 600;
 }
 .next,
@@ -394,7 +391,7 @@ nav button[aria-current] {
 .next svg,
 .card > svg,
 .dayhead > svg {
-  color: #aaa;
+  color: var(--muted);
 }
 .day {
   padding: 0;
@@ -408,14 +405,14 @@ nav button[aria-current] {
   text-transform: capitalize;
 }
 .number {
-  color: var(--green);
-  background: #4ec9b014;
-  font: 600 1rem monospace;
+  color: var(--transport);
+  background: var(--bg);
+  font: 600 1rem var(--mono);
   padding: 10px;
   border-radius: 10px;
 }
 .expanded {
-  border-color: #4ec9b077;
+  border-color: var(--transport);
   padding-bottom: 10px;
 }
 .expanded .dayhead > svg {
@@ -427,17 +424,17 @@ nav button[aria-current] {
 .day .period {
   margin: 8px;
   border-color: transparent;
-  background: #1e1e1e;
+  background: var(--bg);
 }
 .morning h3,
 .rating {
-  color: var(--yellow);
+  color: var(--culture);
 }
 .afternoon h3 {
-  color: var(--orange);
+  color: var(--food);
 }
-.night h3 {
-  color: var(--purple);
+.night h3 svg {
+  color: var(--rest);
 }
 .slot {
   display: grid;
@@ -455,15 +452,15 @@ nav button[aria-current] {
 }
 time {
   padding-top: 6px;
-  font: 14px monospace;
-  color: #ddd;
+  font: 14px var(--mono);
+  color: var(--text);
 }
 time small {
   margin-top: 5px;
 }
 .tag {
   display: inline-block;
-  background: #ffffff0c;
+  background: var(--bg);
   padding: 2px 7px;
   border-radius: 6px;
   font-size: 0.76rem;
@@ -471,15 +468,11 @@ time small {
 .pending,
 .pending_verification,
 aside {
-  color: var(--yellow);
-}
-.confirmed,
-.booked {
-  color: var(--green);
+  color: var(--culture);
 }
 [role="alert"],
 .negative {
-  color: var(--red);
+  color: var(--shopping);
 }
 aside {
   padding: 10px;
@@ -544,7 +537,7 @@ body:has(dialog[open]) {
   position: sticky;
   top: 0;
   z-index: 2;
-  background: #353535;
+  background: var(--card);
   margin-left: 10px;
   width: 42px;
 }
@@ -580,14 +573,7 @@ dialog [role="alert"] {
   .tools > span:first-child svg {
     display: none;
   }
-  .hero {
-    background-position:
-      center,
-      75% center;
-  }
-  .hero small {
-    max-width: 68%;
-  }
+
   .welcome .panel {
     padding: 16px;
   }
@@ -620,7 +606,6 @@ header .bar select {
 }
 @media (min-width: 650px) {
   .hero {
-    background-size: cover, cover;
     min-height: 230px;
   }
   .card {
@@ -632,4 +617,94 @@ header .bar select {
   main {
     padding-top: 18px;
   }
+}
+
+b,
+.positive,
+.confirmed,
+.booked {
+  color: var(--nature);
+}
+.stay svg {
+  color: var(--rest);
+}
+.card,
+.day,
+.period,
+.welcome .panel {
+  background: var(--card);
+}
+[data-accent="culture"] {
+  --accent: var(--culture);
+}
+[data-accent="nature"] {
+  --accent: var(--nature);
+}
+[data-accent="food"] {
+  --accent: var(--food);
+}
+[data-accent="shopping"] {
+  --accent: var(--shopping);
+}
+[data-accent="rest"] {
+  --accent: var(--rest);
+}
+[data-accent="transport"] {
+  --accent: var(--transport);
+}
+[data-accent="info"] {
+  --accent: var(--info);
+}
+.card,
+.slot,
+.balance {
+  border-inline-start: 4px solid var(--accent, var(--nature));
+}
+.slot {
+  padding-inline-start: 8px;
+}
+.card > svg,
+.slot svg {
+  color: var(--accent, var(--nature));
+}
+.extras strong,
+.extras .row + small,
+.tools span,
+.tools button,
+.weather,
+.hero small,
+.number,
+.dayhead small,
+.next span:first-child,
+.rating,
+.numeric,
+.balance h1,
+.expense small,
+.expense span,
+input:is([type="number"], [type="date"], [type="time"]) {
+  font-family: var(--mono);
+}
+.tools small {
+  font-family: Inter, system-ui, sans-serif;
+}
+input,
+textarea,
+select {
+  border-color: var(--muted);
+}
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.slottext svg {
+  width: 14px;
+  height: 14px;
+}
+.expense > span {
+  flex-shrink: 0;
+  max-width: 32%;
+}
+.grid select {
+  text-overflow: ellipsis;
 }

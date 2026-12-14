@@ -3,7 +3,7 @@ export default defineConfig({
   root: "src",
   base: "./",
   envDir: "..",
-  publicDir: false,
+  publicDir: "public",
   server: {
     fs: { deny: ["**/.env*", "**/private/**", "**/.git/**", "**/*.{pem,crt}"] },
   },

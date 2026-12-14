@@ -56,12 +56,14 @@ export function Budget({ m, id, city, date, unit, rate, run }: Props) {
         <p>Añade primero un día con ciudad.</p>
       ) : (
         <>
-          <section className="panel">
+          <section className="panel balance">
             <small>Saldo restante · {selected}</small>
             <h1 className={remaining < 0 ? "negative" : "positive"}>
               {money(remaining, "EUR")}
             </h1>
-            <p>Gastado · {money(total, "EUR")}</p>
+            <p>
+              Gastado · <span className="numeric">{money(total, "EUR")}</span>
+            </p>
             <form
               key={selected + budget?.data.revision}
               onSubmit={(e) => {
@@ -226,7 +228,7 @@ export function Budget({ m, id, city, date, unit, rate, run }: Props) {
           )}
           {!expenses.length && <p>Sin gastos registrados.</p>}
           {expenses.map((r) => (
-            <div key={r.id} className="card between">
+            <div key={r.id} className="card between expense">
               <div>
                 <strong>{r.data.name}</strong>
                 <small>
