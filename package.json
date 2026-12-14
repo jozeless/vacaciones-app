@@ -1,0 +1,38 @@
+{
+  "name": "vacaciones-app",
+  "version": "1.0.0",
+  "description": "Reusable family travel planner",
+  "scripts": {
+    "test": "node --test",
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "import": "node scripts/import.js",
+    "typecheck": "tsc"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jozeless/vacaciones-app.git"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/jozeless/vacaciones-app/issues"
+  },
+  "homepage": "https://github.com/jozeless/vacaciones-app#readme",
+  "private": true,
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "prettier": "^3.10.3",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.3"
+  }
+}

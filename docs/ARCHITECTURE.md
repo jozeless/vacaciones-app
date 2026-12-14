@@ -1,0 +1,4 @@
+# Decisiones iniciales
+El repositorio parte de un README y .gitignore. El ZIP parcial aporta Itinerario.md y Food v1 (66 locales, 75 recomendaciones, 9 opciones navideñas, 365 fuentes). Faltan Travel Libraries y Data Dictionary. Los 159 enlaces nearby_activities incluyen 42 puntos de referencia, también hoteles y muelles. Conservar su tipo de referencia separado hasta conciliar los ID oficiales. Las opciones navideñas tampoco equivalen al catálogo de eventos. Prevalecen las correcciones explícitas sobre campos nulos o antiguos.
+
+Vite sirve solo src y el HTML. Un proceso Node privado convierte los originales y carga por transacción vía PostgreSQL. Supabase Auth y RLS delimitan el acceso desde el navegador. Probar localmente con PostgreSQL embebido y usuarios ficticios. Riesgos pendientes de validar en Supabase incluyen JWT, permisos reales y redirecciones. No desplegar ni migrar producción.
