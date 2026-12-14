@@ -2,7 +2,7 @@
 
 PR-01 comparte la infraestructura Supabase de KB WODS y utiliza tablas vac_ independientes. Antes de instalar, revisa [la inspección previa](supabase/inspect.sql) y [el procedimiento de convivencia](docs/SUPABASE_SETUP.md).
 
-PR-01 prepara la autenticación, el selector de viajes y el diagnóstico por tipo de registro. Cada viaje se añade con datos privados. El frontend no requiere cambios por destino.
+PR-02 mantiene el selector y añade Hoy, Itinerario, Bibliotecas y Budget. Consulta la [guía de uso y validación](docs/PR02_VALIDATION.md). La creación de viajes requiere una propuesta SQL separada y pendiente de aprobación. Para viajes ya instalados no repitas migraciones ni importaciones. Cada viaje se añade con datos privados. El frontend no requiere cambios por destino.
 
 Con Node 24 y npm, desde la raíz del repositorio ejecuta
 
