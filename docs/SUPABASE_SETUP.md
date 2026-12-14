@@ -1,6 +1,6 @@
 # Instalación en el proyecto compartido de KB WODS
 
-José, este procedimiento requiere revisión y autorización antes de escribir en Supabase. PR-01 solo se ha probado localmente. Usa el proyecto existente y conserva íntegra su configuración. No ejecutes el historial de migraciones de este repositorio contra el proyecto compartido.
+Este procedimiento requiere revisión y autorización antes de escribir en Supabase. PR-01 solo se ha probado localmente. Usa el proyecto existente y conserva íntegra su configuración. No ejecutes el historial de migraciones de este repositorio contra el proyecto compartido.
 
 ## 1. Inspección previa de solo lectura
 

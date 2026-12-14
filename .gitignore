@@ -157,3 +157,11 @@ vite.config.ts.timestamp-*
 .nx/migrate-runs
 
 private/
+
+# Exportaciones privadas de la instalación y vistas previas
+*_import.sql
+Vacaciones-*.html
+*_Food_Library.json
+*_Travel_Libraries.json
+*_Data_Dictionary.md
+trip-v*.json

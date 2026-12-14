@@ -2,9 +2,9 @@
 
 ## Validación familiar completada
 
-José confirmó que las **19 de 19 comprobaciones funcionales de PR-02** fueron satisfactorias. La fusión queda a su cargo en GitHub.
+La familia confirmó que las **19 de 19 comprobaciones funcionales de PR-02** fueron satisfactorias. La fusión se realizó manualmente en GitHub.
 
-La activación de «Nuevo viaje» y la revisión de su propuesta SQL se aplazan hasta después de Tailandia. Los viajes existentes no requieren cambios adicionales en Supabase.
+La activación de «Nuevo viaje» y la revisión de su propuesta SQL se aplazan hasta después del viaje. Los viajes existentes no requieren cambios adicionales en Supabase.
 
 ## Guía de uso
 Inicia sesión con una cuenta existente. El desplegable conserva el último viaje de esa cuenta en el dispositivo y comprueba su presencia en la lista autorizada antes de abrirlo. Para cambiar, usa el mismo selector de la cabecera. La flecha circular recarga la página.

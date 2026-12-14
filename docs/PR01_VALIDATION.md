@@ -1,13 +1,13 @@
 # Validación de PR-01
 
-## Producción · Confirmación de José
+## Producción · Confirmación familiar
 
-José confirmó que las dos cuentas familiares iniciaron sesión en el frontend y accedieron a Thailand 2026. Los datos mostrados coinciden con la importación y KB WODS sigue funcionando normalmente. José también confirmó que las siete tablas tienen RLS activo y que se conservan las tres tablas originales de KB WODS.
+La familia confirmó que las dos cuentas familiares iniciaron sesión en el frontend y accedieron al viaje principal. Los datos mostrados coinciden con la importación y KB WODS sigue funcionando normalmente. También se confirmó que las siete tablas tienen RLS activo y que se conservan las tres tablas originales de KB WODS.
 
 | Viaje | Registros | Enlaces | Miembros |
 |---|---:|---:|---:|
 | Demo | 4 | 3 | 2 |
-| Thailand 2026 | 1.111 | 2.693 | 2 |
+| Viaje principal | 1.111 | 2.693 | 2 |
 
 ## Comprobaciones pendientes en producción
 
