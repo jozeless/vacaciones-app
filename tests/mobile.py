@@ -25,9 +25,6 @@ def intercept(route):
     q=parse_qs(u.query)
     if u.hostname=="localhost":
         assert u.path.startswith(base)
-        if os.getenv("SINGLE_HTML") and u.path!=base:
-            errors.append("Dependencia inesperada en el HTML autónomo")
-            return route.abort()
         f=Path("dist")/(u.path[len(base):] or "index.html")
         if not f.is_file() or not f.resolve().is_relative_to(Path("dist").resolve()):
             return route.abort()

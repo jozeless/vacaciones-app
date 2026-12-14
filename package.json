@@ -7,8 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "import": "node scripts/import.js",
-    "typecheck": "tsc",
-    "package:web": "node --env-file-if-exists=.env.local scripts/pages.js"
+    "typecheck": "tsc"
   },
   "repository": {
     "type": "git",

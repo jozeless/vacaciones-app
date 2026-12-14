@@ -1,11 +1,8 @@
 # PR-03 · Validación y publicación en GitHub Pages
 
-## Dos repositorios independientes
+## Publicación directa
 
-- **vacaciones-app** conserva código, documentación, historial y PR en privado. Pages permanece desactivado aquí.
-- **vacaciones-web** es un repositorio público nuevo con su propio historial. En la raíz de main solo recibe el archivo index.html compilado. GitHub Pages gratuito lo sirve por HTTPS. La transferencia manual mantiene la aprobación de cada publicación y evita credenciales entre repositorios.
-
-## Privacidad
+El propietario ha aceptado las referencias personales identificadas en la auditoría y realizará el cambio de visibilidad. El flujo publica dist desde main en este mismo repositorio. La autenticación y RLS se conservan.
 
 Se revisaron las ramas y etiquetas accesibles, los extremos de los PR anteriores y los nueve commits alcanzables hasta la base decff0b. El clon incluía el historial completo. Se examinaron los 65 contenidos únicos de archivo, las rutas, los mensajes, los metadatos de autoría y las descripciones actuales de los PR anteriores.
 
@@ -13,39 +10,29 @@ Se revisaron las ramas y etiquetas accesibles, los extremos de los PR anteriores
 - **Quedan datos personales en el historial.** Hay un correo personal en seis commits. Versiones anteriores de la documentación y las pruebas revelan un nombre de pila, destino y fechas. También hay referencias personales o del viaje en las descripciones de los dos PR anteriores. La rama actual elimina esas referencias de los archivos vigentes. El cambio no purga versiones anteriores, ramas antiguas ni conversaciones.
 - Ningún escáner garantiza ausencia absoluta. Antes de plantear un cambio de visibilidad, revisar también comentarios, adjuntos, registros y artefactos de Actions y referencias retenidas por GitHub. Sanear el historial requiere una decisión independiente y coordinación con los colaboradores. No se ha reescrito el historial.
 
-## Primera publicación por el propietario
+## Activación manual
 
-1. Desde [New repository](https://github.com/new) crear jozeless/vacaciones-web público y vacío, sin plantilla, README, licencia ni gitignore. No importar, bifurcar ni transferir el repositorio privado. Si el nombre está ocupado, comprobar el propietario y el contenido antes de continuar.
-2. En la página inicial del nuevo repositorio elegir **uploading an existing file**. Subir solo index.html del paquete revisado. Si se descarga un ZIP, extraerlo primero. Comprobar el nombre en minúsculas, el correo de autoría noreply de GitHub y confirmar el commit en main. No subir el ZIP, dist completo, .env, variables de Actions, SQL ni otros archivos.
-3. En [Settings → Pages de vacaciones-web](https://github.com/jozeless/vacaciones-web/settings/pages) elegir **Deploy from a branch**, **main**, **/(root)** y **Save**. Dejar vacío el dominio personalizado y comprobar **Enforce HTTPS** cuando esté disponible.
-4. Esperar al despliegue de Pages en el repositorio público. Abrir la dirección indicada por GitHub, prevista en https://jozeless.github.io/vacaciones-web/. Verificar HTTPS, inicio de sesión, viajes autorizados y cierre de sesión en móvil y ventana privada. Para volver atrás, revertir el último commit público de actualización o volver a subir el HTML anterior.
+El propietario debe cambiar vacaciones-app a público en Settings → General → Danger Zone antes de habilitar Pages en el plan gratuito.
 
-La configuración pública de Supabase se incorpora en la compilación. No se requieren cambios en Supabase ni en KB WODS. La clave publicable y el código del cliente son visibles. La privacidad de las filas depende de Auth y RLS. Las rutas bajo el mismo dominio github.io comparten origen del navegador. La clave de sesión separada evita colisiones accidentales, pero no protege de scripts de otras aplicaciones bajo ese mismo origen. Revisar la confianza en los demás sitios de la cuenta.
+1. En [Settings → Actions → General](https://github.com/jozeless/vacaciones-app/settings/actions), comprobar que se permiten Actions y las acciones oficiales de GitHub. El flujo declara los permisos necesarios. No requiere conceder escritura general al token.
+2. En [Settings → Secrets and variables → Actions → Variables](https://github.com/jozeless/vacaciones-app/settings/variables/actions) crear o actualizar dos **Repository variables** con **New repository variable**. Copiar solo el valor de cada línea, sin comillas. La integración de esta sesión recibió HTTP 403 al intentar configurarlas.
+   - VITE_SUPABASE_URL contiene la URL HTTPS del proyecto sin barra final.
+   - VITE_SUPABASE_PUBLISHABLE_KEY contiene únicamente la clave publicable con prefijo sb_publishable_.
+3. En [Settings → Pages](https://github.com/jozeless/vacaciones-app/settings/pages), elegir **Build and deployment → Source → GitHub Actions**. Si aparece el entorno github-pages, restringir sus despliegues a main. Dejar el dominio personalizado vacío para la URL estándar de GitHub.
+4. Tras revisar y fusionar manualmente PR-03, seguir **Actions → GitHub Pages**. Cada push a main ejecuta instalación reproducible, pruebas, TypeScript, compilación y control de dist. Solo se sube dist. Si se configuró Pages después de la fusión o se cambian variables, usar **Run workflow** en main para generar una compilación nueva.
+5. En Pages verificar **Enforce HTTPS** cuando esté disponible. Abrir la URL que devuelva el paso de despliegue. La ruta prevista sin dominio personalizado es https://jozeless.github.io/vacaciones-app/. No distribuir el enlace hasta comprobar certificado, HTTPS y carga de recursos bajo esa ruta.
+6. Probar en una ventana privada y en el móvil. Confirmar que se solicita acceso, iniciar sesión con una cuenta autorizada, revisar el selector, los cuatro módulos y el cierre de sesión. Probar ubicación solo con consentimiento. Comprobar que la API rechaza acceso anónimo y que una cuenta sin membresía no ve viajes. No repetir importaciones ni migraciones.
 
-## Actualizaciones desde el origen privado
+Los dos valores de Vite se incorporan al JavaScript visible en el navegador. No añadir contraseñas, cadenas de conexión o claves secretas. La autorización depende de Supabase Auth y RLS. El flujo no ejecuta SQL remoto. Los sitios bajo rutas distintas del mismo dominio github.io comparten origen y almacenamiento del navegador. La clave de sesión separada evita colisiones accidentales, pero no aísla frente a scripts del mismo origen. Revisar la confianza en los demás sitios de esa cuenta antes de usarla para datos privados.
 
-Después de fusionar PR-03 manualmente, el flujo **Preparar vacaciones-web** se ejecuta en cada push a main o desde **Run workflow** en main. El trabajo solo necesita lectura del repositorio. Usa Node 24, npm ci, pruebas y npm run package:web. No tiene permisos de despliegue. Antes de usarlo, configurar en [Actions → Variables](https://github.com/jozeless/vacaciones-app/settings/variables/actions) del repositorio privado las dos variables de repositorio VITE_SUPABASE_URL y VITE_SUPABASE_PUBLISHABLE_KEY. Esta integración no tenía permisos para gestionarlas. La primera publicación con el archivo entregado no necesita este paso.
+## Evidencia local y recuperación
 
-En Actions, descargar el artefacto vacaciones-web de la ejecución correcta dentro de siete días. Extraer index.html y comprobar su SHA-256 contra el registro de compilación. En vacaciones-web elegir **Add file → Upload files** y reemplazar únicamente index.html en la raíz de main. Al confirmar, Pages publica la nueva versión. Cada actualización deja un commit únicamente con la versión pública.
+Se validó el YAML con actionlint 1.7.12. Pasaron npm ci, npm run typecheck, las cinco pruebas de npm test y la compilación con Node 24. La ausencia de configuración interrumpió el proceso como se esperaba. El control de publicación admite el HTML y los JS y CSS referenciados con rutas relativas. Gitleaks señaló una coincidencia en dist que se comprobó contra la clave publicable esperada.
 
-El trabajo privado consume minutos y almacenamiento de Actions. Para limitarse a la cuota gratuita, mantener bloqueado el gasto adicional. Como alternativa sin consumir Actions privados, con Node 24 y los dos valores públicos en .env.local ejecutar en el checkout privado
-
-```sh
-npm ci
-npm test
-npm run package:web
-```
-
-Usar solo dist/index.html. El archivo incluye CSS y JavaScript integrados. Un npm run build normal genera archivos separados y no sirve para este procedimiento. Nunca usar un token, contraseña ni clave de servicio como variable VITE_.
-
-## Validación de PR-03
-
-Pasaron actionlint, la instalación limpia, TypeScript y las cinco pruebas de Node. Dos compilaciones independientes, una desde archivos versionados con variables de entorno y otra con .env.local, generaron el mismo SHA-256. Se verificó el ZIP con una sola entrada y se revisó el HTML. La única alerta de Gitleaks en el paquete correspondía exactamente a la clave publicable esperada.
-
-Chromium con emulación táctil y API interceptada completó la navegación en la ruta HTTPS simulada /vacaciones-web/ a 375 y 430 px sin solicitar recursos locales adicionales. Para repetir después de npm run package:web con Python, Playwright y Chromium
+En Chromium con emulación táctil de 375, 390 y 430 px se usó la ruta de proyecto simulada sobre HTTPS con la red interceptada. Pasaron la autenticación simulada, navegación, edición, reintento y aislamiento entre viajes. Para repetir con Playwright de Python y Chromium, ejecutar tras la compilación
 
 ```sh
-SINGLE_HTML=1 BASE_PATH=/vacaciones-web/ WIDTH=375 python tests/mobile.py
+BASE_PATH=/vacaciones-app/ WIDTH=375 python tests/mobile.py
 ```
 
-Quedan pendientes la ejecución de Actions en GitHub, la publicación por el propietario y las pruebas reales en la URL de Pages.
+Pendientes la ejecución alojada de Actions, el certificado y las pruebas desde dispositivos reales en Pages. Si el despliegue presenta problemas, revertir el cambio de frontend mediante PR y desplegar desde main. Si hay exposición inesperada, despublicar el sitio desde Settings → Pages mientras se investiga.
