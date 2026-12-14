@@ -1,3 +1,4 @@
+import { accent } from "./identity";
 import { useState, useEffect } from "react";
 import {
   Plus,
@@ -8,6 +9,7 @@ import {
   Sun,
   Moon,
   ArrowUp,
+  ArrowUpRight,
   ArrowDown,
   Trash2,
   ArrowRight,
@@ -78,7 +80,14 @@ export function Plan({
                 (!!target && locked(target));
               const d = r.data;
               return (
-                <div className="slot" key={r.id}>
+                <div
+                  className="slot"
+                  data-accent={accent(
+                    target?.kind ?? d.type,
+                    target?.data.category,
+                  )}
+                  key={r.id}
+                >
                   <time>
                     {d.start || "—"}
                     {d.end && <small>{d.end}</small>}
@@ -93,7 +102,9 @@ export function Plan({
                       {d.notes && <small>{d.notes}</small>}
                       {d.status !== "planned" && <Status value={d.status} />}
                       {target && (
-                        <small className="positive">Ver ficha ↗</small>
+                        <small className="positive">
+                          Ver ficha <ArrowUpRight />
+                        </small>
                       )}
                     </button>
                     {event && (

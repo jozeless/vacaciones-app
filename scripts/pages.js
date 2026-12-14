@@ -15,13 +15,34 @@ execFileSync("npm", ["run", "build"], { stdio: "inherit" });
 
 // Permit only the static files emitted for this app. Fail closed on new file types.
 const html = readFileSync("dist/index.html", "utf8");
+const required = new Set([
+  "manifest.webmanifest",
+  "brand/apple-touch-icon.png",
+  "brand/favicon-16.png",
+  "brand/favicon-32.png",
+  "brand/favicon-48.png",
+  "brand/favicon.ico",
+  "brand/favicon.svg",
+  "brand/icon-192.png",
+  "brand/icon-512.png",
+  "brand/icon-maskable-192.png",
+  "brand/icon-maskable-512.png",
+  "brand/inter-LICENSE.txt",
+  "brand/jetbrains-mono-LICENSE.txt",
+  "brand/logo-full-transparent.png",
+  "brand/logo-symbol.svg",
+]);
 let configured = false;
 for (const path of readdirSync("dist", { recursive: true })) {
   const stat = lstatSync("dist/" + path);
-  if (path === "assets" && stat.isDirectory()) continue;
+  if (["assets", "brand"].includes(path) && stat.isDirectory()) continue;
   if (
     !stat.isFile() ||
-    (path !== "index.html" &&
+    (!required.delete(path) &&
+      path !== "index.html" &&
+      !/^assets\/(inter|jetbrains-mono)-latin-wght-normal-[\w-]+\.woff2$/.test(
+        path,
+      ) &&
       (!/^assets\/[\w-]+\.(js|css)$/.test(path) ||
         !html.includes('"./' + path + '"')))
   ) {
@@ -38,6 +59,7 @@ for (const path of readdirSync("dist", { recursive: true })) {
   if (path.endsWith(".js") && body.includes(url) && body.includes(key))
     configured = true;
 }
+if (required.size) throw Error("Faltan recursos de marca en dist");
 if (!configured)
   throw Error(
     "El cliente compilado no contiene la configuración pública esperada",

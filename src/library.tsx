@@ -1,3 +1,4 @@
+import { accent } from "./identity";
 import { useState } from "react";
 import {
   Plus,
@@ -128,6 +129,7 @@ function Value({ v }: { v: any }) {
         Abrir <ExternalLink />
       </a>
     );
+  if (typeof v === "number") return <span className="numeric">{v}</span>;
   return <>{statusLabels[v] ?? String(v)}</>;
 }
 export function Detail({ item, add }: { item: Entry; add: () => void }) {
@@ -156,7 +158,15 @@ export function Detail({ item, add }: { item: Entry; add: () => void }) {
       .map((k) => (
         <div className="attribute" key={k}>
           <small>{labels[k] ?? k.replaceAll("_", " ")}</small>
-          <div>
+          <div
+            className={
+              /^(hours_display|departure_local|arrival_local|price|verified_on|date)$/.test(
+                k,
+              )
+                ? "numeric"
+                : undefined
+            }
+          >
             <Value v={d[k]} />
           </div>
         </div>
@@ -405,7 +415,12 @@ export function Library({ m, pick, create, day, block }: Props) {
       <p className="muted">{results.length} resultados</p>
       {!results.length && <p>Prueba a quitar filtros o elegir otra ciudad.</p>}
       {results.map((r) => (
-        <button className="card between" key={r.id} onClick={() => pick(r)}>
+        <button
+          className="card between"
+          data-accent={accent(r.kind, r.data.category)}
+          key={r.id}
+          onClick={() => pick(r)}
+        >
           <div>
             <strong>{title(r)}</strong>
             <small>
@@ -420,7 +435,9 @@ export function Library({ m, pick, create, day, block }: Props) {
                   {r.data.google_rating}
                 </span>
               )}
-              {minutes(r) != null && <small>{minutes(r)} min a pie</small>}
+              {minutes(r) != null && (
+                <small className="numeric">{minutes(r)} min a pie</small>
+              )}
               <Status value={r.data.reservation_status ?? r.data.status} />
             </div>
           </div>
