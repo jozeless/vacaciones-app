@@ -83,7 +83,7 @@ with sync_playwright() as pw:
         p.goto('https://localhost'+base)
         p.locator('[name=email]').fill('demo@example.invalid')
         p.locator('[name=password]').fill('example')
-        p.locator('button').click()
+        p.locator('form button').click()
         return p
     p=login()
     p.get_by_label("Viaje",exact=True).wait_for()
