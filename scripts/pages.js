@@ -1,3 +1,4 @@
+import { workerSource } from "./pwa.js";
 import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync, lstatSync } from "node:fs";
 
@@ -16,6 +17,7 @@ execFileSync("npm", ["run", "build"], { stdio: "inherit" });
 // Permit only the static files emitted for this app. Fail closed on new file types.
 const html = readFileSync("dist/index.html", "utf8");
 const required = new Set([
+  "sw.js",
   "manifest.webmanifest",
   "brand/apple-touch-icon.png",
   "brand/favicon-16.png",
@@ -64,3 +66,36 @@ if (!configured)
   throw Error(
     "El cliente compilado no contiene la configuración pública esperada",
   );
+
+const manifest = JSON.parse(readFileSync("dist/manifest.webmanifest", "utf8"));
+if (
+  manifest.display !== "standalone" ||
+  !["id", "scope", "start_url"].every((key) => manifest[key] === "./") ||
+  !html.includes('rel="manifest" href="./manifest.webmanifest"') ||
+  manifest.icons.length !== 4
+)
+  throw Error("Manifest fuera del ámbito de Pages");
+for (const purpose of ["any", "maskable"]) {
+  for (const size of [192, 512]) {
+    const path =
+      "brand/icon-" +
+      (purpose === "maskable" ? "maskable-" : "") +
+      size +
+      ".png";
+    const png = readFileSync("dist/" + path);
+    if (
+      !manifest.icons.some(
+        (i) =>
+          i.src === "./" + path &&
+          i.type === "image/png" &&
+          i.purpose === purpose &&
+          i.sizes === size + "x" + size,
+      ) ||
+      png.readUInt32BE(16) !== size ||
+      png.readUInt32BE(20) !== size
+    )
+      throw Error("Icono PWA incorrecto");
+  }
+}
+if (readFileSync("dist/sw.js", "utf8") !== workerSource("dist"))
+  throw Error("El service worker no coincide con los recursos publicados");

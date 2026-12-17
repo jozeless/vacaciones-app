@@ -1,3 +1,4 @@
+import { Install } from "./pwa";
 import { useState, useEffect } from "react";
 import { MapPin, CloudSun, ArrowLeftRight, Clock3 } from "lucide-react";
 import { type Model, type Entry, citiesOf } from "./data";
@@ -198,6 +199,7 @@ export function Tools({
       </div>
       {open && (
         <section className="extras">
+          <Install />
           <div>
             {home} · {away}
           </div>

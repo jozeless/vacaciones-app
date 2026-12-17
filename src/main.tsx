@@ -1,3 +1,4 @@
+import { Install, Connection } from "./pwa";
 import { createRoot } from "react-dom/client";
 import { client } from "./client";
 import "./style.css";
@@ -198,16 +199,6 @@ type Modal =
   | { type: "day" };
 function Workspace({ id, header }: { id: string; header: ReactNode }) {
   const { model: m, error, refresh } = useModel(id);
-  const [online, connect] = useState(navigator.onLine);
-  useEffect(() => {
-    const update = () => connect(navigator.onLine);
-    window.addEventListener("online", update);
-    window.addEventListener("offline", update);
-    return () => {
-      window.removeEventListener("online", update);
-      window.removeEventListener("offline", update);
-    };
-  }, []);
   const [now, tick] = useState(new Date()),
     [tab, setTab] = useState(0),
     [expanded, expand] = useState(""),
@@ -341,12 +332,6 @@ function Workspace({ id, header }: { id: string; header: ReactNode }) {
         <Tools now={now} m={m} city={city} unit={unit} rate={rate} />
       </header>
       <main>
-        {!online && (
-          <aside role="alert">
-            Sin conexión. Conserva esta pantalla y reintenta al recuperar la
-            red.
-          </aside>
-        )}
         {error && (
           <aside role="alert">
             No se pudo actualizar. Datos anteriores.{" "}
@@ -556,10 +541,12 @@ function Trips({ user }: { user: string }) {
   useEffect(() => {
     load();
     window.addEventListener("focus", load);
+    window.addEventListener("online", load);
     const timer = setInterval(load, 60000);
     return () => {
       generation.current++;
       window.removeEventListener("focus", load);
+      window.removeEventListener("online", load);
       clearInterval(timer);
     };
   }, []);
@@ -573,33 +560,39 @@ function Trips({ user }: { user: string }) {
     select(id);
   }
   const header = (
-    <div className="bar">
-      <img src="./brand/logo-symbol.svg" alt="Travel Buddies" />
-      <select
-        value={active}
-        aria-label="Viaje"
-        onChange={(e) => choose(e.target.value)}
-      >
-        <option value="">Selecciona un viaje</option>
-        {list?.map((t) => (
-          <option key={t.id} value={t.id}>
-            {t.name}
-          </option>
-        ))}
-      </select>
-      <button aria-label="Nuevo viaje" onClick={() => create(true)}>
-        <Plus />
-      </button>
-      <button aria-label="Actualizar" onClick={() => window.location.reload()}>
-        <RefreshCw />
-      </button>
-      <button
-        aria-label="Cerrar sesión"
-        onClick={() => db.auth.signOut({ scope: "local" })}
-      >
-        <LogOut />
-      </button>
-    </div>
+    <>
+      <Connection />
+      <div className="bar">
+        <img src="./brand/logo-symbol.svg" alt="Travel Buddies" />
+        <select
+          value={active}
+          aria-label="Viaje"
+          onChange={(e) => choose(e.target.value)}
+        >
+          <option value="">Selecciona un viaje</option>
+          {list?.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.name}
+            </option>
+          ))}
+        </select>
+        <button aria-label="Nuevo viaje" onClick={() => create(true)}>
+          <Plus />
+        </button>
+        <button
+          aria-label="Actualizar"
+          onClick={() => window.location.reload()}
+        >
+          <RefreshCw />
+        </button>
+        <button
+          aria-label="Cerrar sesión"
+          onClick={() => db.auth.signOut({ scope: "local" })}
+        >
+          <LogOut />
+        </button>
+      </div>
+    </>
   );
   return (
     <>
@@ -624,6 +617,7 @@ function Trips({ user }: { user: string }) {
               <Plus />
               Nuevo viaje
             </button>
+            <Install />
           </section>
         </main>
       )}
@@ -659,7 +653,9 @@ function App() {
         <img src="./brand/logo-full-transparent.png" alt="Travel Buddies" />
       </div>
       <section className="panel">
+        <Connection />
         {user === undefined ? "Cargando…" : <Login />}
+        <Install />
       </section>
     </main>
   );
